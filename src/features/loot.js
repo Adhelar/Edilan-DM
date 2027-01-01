@@ -70,14 +70,21 @@ function rewardCards(a) {
     : "<p>No eligible reward within budget.</p>";
 }
 function lootUI() {
-  return `<article><label>Category <select id="kind">${opts(types, "Any")}</select></label><label>Maximum rarity <select id="rar">${opts(rarities, "Uncommon")}</select></label><label>Maximum spell level <input id="level" type="number" min="0" max="9" value="3"></label><label>Total budget (PO) <input id="budget" step="0.01" type="number" min="0" value="500"></label><label>Number of rewards <input id="qty" type="number" min="1" max="50" value="2"></label><button onclick="generateLoot()">Generate Loot</button></article><div id="lootresult"></div><small>Sample catalog. Magic item and scroll prices are configurable estimates, not official fixed prices.</small>`;
+  return `<article><label>Category <select id="kind">${opts(types, "Any")}</select></label><label>Maximum rarity <select id="rar">${opts(rarities, "Uncommon")}</select></label><label>Maximum spell level <input id="level" type="number" min="0" max="9" value="3"></label><label>Total budget (PO) <input id="budget" step="1" type="number" min="0" value="500"></label><div class="filters">${coinInputs("budget", 0)}</div><label>Number of rewards <input id="qty" type="number" min="1" max="50" value="2"></label><button onclick="generateLoot()">Generate Loot</button></article><div id="lootresult"></div><small>Sample catalog. Magic item and scroll prices are configurable estimates, not official fixed prices.</small>`;
 }
 function generateLoot() {
+  let amount;
+  try {
+    amount = coinTotal("budget", "PO") ?? 0;
+  } catch {
+    alert("Enter whole coins.");
+    return;
+  }
   currentLoot = rewards(
     $("kind").value,
     $("rar").value,
     num("level", 0, 9),
-    Math.min(1e9, Math.max(0, Number($("budget").value) || 0)),
+    Math.min(1e9, amount),
     num("qty", 1, 50),
   );
   $("lootresult").innerHTML =

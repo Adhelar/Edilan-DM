@@ -15,14 +15,59 @@ function copperAtRate(price, rate = 100) {
   const divisor = 10n ** BigInt(-power);
   return (a * c + divisor / 2n) / divisor;
 }
+
 function cash(value, unit = "PO") {
   if (!Object.hasOwn(coins, unit)) unit = "PO";
-  const pc = copperAtRate(value);
-  const scale = BigInt(coins[unit]);
-  const decimal = String(((pc * 1000n) / scale) % 1000n)
-    .padStart(3, "0")
-    .replace(/0+$/, "");
-  return String(pc / scale) + (decimal ? "." + decimal : "") + " " + unit;
+  let rest = copperAtRate(value);
+  const parts = [];
+  const denominations = {
+    PP: ["PP", "PO", "PA", "PC"],
+    PO: ["PO", "PA", "PC"],
+    PE: ["PE", "PA", "PC"],
+    PA: ["PA", "PC"],
+    PC: ["PC"],
+  };
+  for (const coin of denominations[unit]) {
+    const size = BigInt(coins[coin]),
+      count = rest / size;
+    if (count) parts.push(String(count) + " " + coin);
+    rest %= size;
+  }
+  return parts.join(" ") || "0 " + unit;
+}
+function coinInputs(prefix, price) {
+  const pc = price == null ? 0n : copperAtRate(price);
+  return ["PA", "PC"]
+    .map(
+      (coin, i) =>
+        "<label>" +
+        coin +
+        ' <input min="0" step="1" type="number" id="' +
+        prefix +
+        coin +
+        '" placeholder="0" value="' +
+        ((pc / (i ? 1n : 10n)) % 10n || "") +
+        '"></label>',
+    )
+    .join("");
+}
+function coinTotal(prefix, unit) {
+  const fields = [prefix, prefix + "PA", prefix + "PC"].map((id) => $(id));
+  if (
+    fields.some(
+      (f) =>
+        f.validity?.badInput || !Number.isSafeInteger(+f.value) || +f.value < 0,
+    )
+  )
+    throw Error("Use whole coins");
+  if (fields.every((f) => f.value === "")) return null;
+  const total = fields.reduce(
+    (sum, f, i) =>
+      sum + BigInt(+f.value) * BigInt(coins[[unit, "PA", "PC"][i]]),
+    0n,
+  );
+  if (total > BigInt(Number.MAX_SAFE_INTEGER)) throw Error("Amount too large");
+  return Number(total) / 100;
 }
 function asGold(value, unit) {
   if (!Object.hasOwn(coins, unit)) throw Error("Unknown currency");

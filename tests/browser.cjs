@@ -114,7 +114,7 @@ const server = require("http").createServer((req, res) => {
     await p.getByText("Save", { exact: true }).click();
     await p.fill("#iq", "epreuve");
     await p.selectOption("#scopeFilter", "Personal");
-    assert.match(await p.innerText("#ilist"), /1.5 PO/);
+    assert.match(await p.innerText("#ilist"), /1 PO 5 PA/);
     assert.equal(await p.evaluate(() => data.items.at(-1).price), 1.5);
     await p.setViewportSize({ width: 390, height: 844 });
     for (const t of ["Cities", "Prices", "Items"]) {
@@ -129,6 +129,13 @@ const server = require("http").createServer((req, res) => {
     }
     console.log("0.8 currency, rates, variant, filters, mobile width OK");
     await p.locator("nav").getByText("Tables").click();
+    await p.fill("#roll", "2");
+    await p.getByText("Resolve", { exact: true }).click();
+    assert.match(await p.innerText("#result"), /Disastrous/);
+    await p.fill("#roll", "99");
+    await p.getByText("Resolve", { exact: true }).click();
+    assert.match(await p.innerText("#result"), /Exceptional event/);
+    await p.selectOption("#table", "0");
     await p.fill("#roll", "91");
     await p.getByText("Resolve").click();
     await p.getByText("Save encounter").click();

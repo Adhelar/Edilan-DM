@@ -1,4 +1,4 @@
-# EDILAN — 0.8.0 · Phase 3
+# EDILAN — 0.8.1 · Phase 3
 
 Compagnon de campagne pour D&D 5e (2014). Consulter [la procédure de récupération des données 0.5](PHASE-1.md) avant utilisation. Le fichier README.txt décrit le prototype 0.1 et reste conservé à titre historique.
 
@@ -22,7 +22,7 @@ Aucune compilation ni installation de paquet. Le navigateur doit prendre en char
 | Loot | Type, rareté, niveau, quantité et budget aux prix de base |
 | Prices | Tarifs par ville et catégorie, conversion entre cinq devises |
 | Spells | 25 noms de sorts de niveau 0 à 9 |
-| Merchants | Quatre spécialités, 1 à 50 tirages, quantités regroupées, prix régionaux, archivage texte |
+| Merchants | Cinq spécialités, 1 à 50 tirages, quantités regroupées, prix régionaux, archivage texte |
 | Cities | Villes, dix catégories initiales, catégories supplémentaires et taux de 0 à 1 000 % |
 | History | Résultats textuels, plus récents en premier |
 | Data | Export complet du document personnel et import par remplacement |
@@ -44,4 +44,9 @@ Le vérificateur lit les exports hors ligne, contrôle les tableaux et quelques 
 Voir [le dossier de référence et la procédure de restauration](PHASE-0.md).
 
 
+
+
+## 0.8.1
+
+Les montants courants utilisent des pièces entières. Le prix et le budget acceptent un montant principal et des compléments en PA et PC. Les données restent en PO et les archives textuelles existantes sont inchangées. Les pierres précieuses sont réservées au joaillier. La table Basic encounters propose 18 scènes réparties sur six plages, avec 1 et 100 au choix du MJ. Les tables personnelles restent accessibles dans le sélecteur.
 

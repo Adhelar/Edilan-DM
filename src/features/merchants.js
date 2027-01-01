@@ -1,26 +1,43 @@
 function merchantUI() {
-  return `<article><label>City <select id="mc">${data.cities.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).join("")}</select></label><label>Specialty <select id="ms">${opts(["General Store", "Blacksmith", "Alchemist", "Magic Shop"], "General Store")}</select></label><label>Stock draws <input id="mq" type="number" min="1" max="50" value="8"></label><button onclick="merchantRoll()">Generate inventory</button></article><div id="merchantresult"></div>`;
+  return `<article><label>City <select id="mc">${data.cities.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).join("")}</select></label><label>Specialty <select id="ms">${opts(["General Store", "Blacksmith", "Alchemist", "Magic Shop", "Jeweler"], "General Store")}</select></label><label>Stock draws <input id="mq" type="number" min="1" max="50" value="8"></label><button onclick="merchantRoll()">Generate inventory</button></article><div id="merchantresult"></div>`;
 }
 let shopLabel,
   merchantStock = [];
+
+function stocks(shop, x) {
+  if (x.price == null) return false;
+  const group = category(x);
+  if (
+    group === "Gemstones" ||
+    referencesByName.get(x.name.toLowerCase())?.category === "Gemstones"
+  )
+    return shop === "Jeweler";
+  const mundane = !x.rarity || x.rarity === "Mundane";
+  switch (shop) {
+    case "General Store":
+      return (
+        mundane &&
+        ["Equipment", "Trade Goods"].includes(x.type) &&
+        ["Adventuring Gear", "Trade Goods", "Food & Drinks"].includes(group)
+      );
+    case "Blacksmith":
+      return mundane && ["Weapon", "Armor"].includes(x.type);
+    case "Alchemist":
+      return x.type === "Potion" || group === "Potions";
+    case "Magic Shop":
+      return (
+        ["Wondrous Item", "Spell Scroll"].includes(x.type) ||
+        group === "Magic Items" ||
+        (!mundane && ["Weapon", "Armor"].includes(x.type))
+      );
+    default:
+      return false;
+  }
+}
 function merchantRoll() {
   let c = data.cities[+$("mc").value],
-    s = $("ms").value,
-    allowed = {
-      "General Store": ["Equipment"],
-      Blacksmith: ["Weapon", "Armor"],
-      Alchemist: ["Potion"],
-      "Magic Shop": ["Wondrous Item", "Spell Scroll"],
-    }[s];
-  let p = catalog().filter(
-    (x) =>
-      (allowed.includes(x.type) ||
-        (s === "General Store" &&
-          ["Food & Drinks", "Gemstones", "Trade Goods"].includes(
-            category(x),
-          ))) &&
-      x.price != null,
-  );
+    s = $("ms").value;
+  const p = catalog().filter((x) => stocks(s, x));
   if (s === "Magic Shop")
     for (let l = 0; l <= 3; l++)
       p.push({

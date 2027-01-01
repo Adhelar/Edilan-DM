@@ -55,7 +55,7 @@ function renderPrices() {
   regionalPrices();
 }
 function tablesUI() {
-  return `<select id="table">${data.tables.map((t, i) => `<option value="${i}">${esc(t.name)}</option>`).join("")}</select><input id="roll" type="number" min="1" max="100" placeholder="d100"><button onclick="eventRoll()">Resolve</button><div id="result"></div><button onclick="editTables()">Edit tables (JSON)</button>`;
+  return `<select id="table" onchange="tablePreview()"><option value="basic">Basic encounters · d100</option>${data.tables.map((t, i) => `<option value="${i}">${esc(t.name)}</option>`).join("")}</select><div id="ranges">${basicRanges()}</div><input id="roll" type="number" min="1" max="100" placeholder="d100"><button onclick="eventRoll()">Resolve</button><div id="result"></div><button onclick="editTables()">Edit campaign tables (JSON)</button>`;
 }
 function dataUI() {
   return (

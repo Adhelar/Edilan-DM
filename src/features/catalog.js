@@ -67,7 +67,7 @@ function matchesItem(x, q) {
 function itemForm(i) {
   const x = draft || catalog()[i] || { name: "", desc: "", price: null };
   $("main").innerHTML =
-    `<h2>Item</h2><label>Name<input id="n" value="${esc(x.name)}"></label><label>Description<textarea id="d">${esc(x.desc)}</textarea></label><label>Price<input id="p" type="number" min="0" step="any" value="${esc(x.price)}"></label><label>Currency<select id="priceUnit">${opts(Object.keys(coins), "PO")}</select></label><label>Source<input id="itemSource" value="${esc(x.source)}"></label><button onclick="storeItem(${i})">Save</button><button onclick="render()">Cancel</button>`;
+    `<h2>Item</h2><label>Name<input id="n" value="${esc(x.name)}"></label><label>Description<textarea id="d">${esc(x.desc)}</textarea></label><label>Price<input id="p" type="number" min="0" step="1" value="${x.price == null ? "" : copperAtRate(x.price) / 100n}"></label><label>Currency<select id="priceUnit">${opts(Object.keys(coins), "PO")}</select></label><div class="filters">${coinInputs("p", x.price)}</div><label>Source<input id="itemSource" value="${esc(x.source)}"></label><button onclick="storeItem(${i})">Save</button><button onclick="render()">Cancel</button>`;
 }
 function editItem(i) {
   editing = true;
@@ -113,10 +113,7 @@ function storeItem(i) {
   }
   let price;
   try {
-    price =
-      input.value === ""
-        ? null
-        : asGold(input.value, $("priceUnit").value || "PO");
+    price = coinTotal("p", $("priceUnit").value || "PO");
   } catch {
     alert("Invalid price");
     return;

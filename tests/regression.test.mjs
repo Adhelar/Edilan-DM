@@ -511,11 +511,11 @@ test("0.8 : monnaies et fractions de cuivre", () => {
     PO: 1,
     PP: 0.1,
   })) {
-    assert.equal(run('cash(1,"' + u + '")'), n + " " + u);
+    assert.equal(run('cash(1,"' + u + '")'), u === "PP" ? "1 PO" : n + " " + u);
     assert.equal(run("asGold(" + n + ',"' + u + '")'), 1);
   }
-  assert.equal(run("cash(.01,'PP')"), "0.001 PP");
-  assert.equal(run("cash(1.005)"), "1.01 PO");
+  assert.equal(run("cash(.01,'PP')"), "1 PC");
+  assert.equal(run("cash(1.005)"), "1 PO 1 PC");
   assert.equal(run("copperAtRate(.01,50)"), 1n);
   assert.equal(run("copperAtRate(.01,49.9)"), 0n);
   assert.equal(run("copperAtRate(1.01,150)"), 152n);
@@ -614,6 +614,68 @@ test("0.8 : un tarif fractionnaire identique dans Prices et chez le marchand", (
   a.run(
     "data.cities[0].rates.Weapons=12.5;$('pc').value='0';$('ps').value='epee';regionalPrices();$('mc').value='0';$('ms').value='Blacksmith';$('mq').value='1';merchantRoll()",
   );
-  assert.match(a.nodes.pr.innerHTML, /1\.88 PO/);
-  assert.match(a.nodes.merchantresult.innerHTML, /1\.88 PO/);
+  assert.match(a.nodes.pr.innerHTML, /1 PO 8 PA 8 PC/);
+  assert.match(a.nodes.merchantresult.innerHTML, /1 PO 8 PA 8 PC/);
+});
+test("0.8.1 whole coins and carry", () => {
+  const { run } = app();
+  for (const [value, label] of [
+    [12.34, "12 PO 3 PA 4 PC"],
+    [0.05, "5 PC"],
+    [0.5, "5 PA"],
+    [0, "0 PO"],
+    [9.999, "10 PO"],
+  ])
+    assert.equal(run("cash(" + value + ")"), label);
+  assert.equal(
+    run(
+      "$('p').value='2';$('pPA').value='3';$('pPC').value='5';coinTotal('p','PO')",
+    ),
+    2.35,
+  );
+});
+test("0.8.1 shop specialties", () => {
+  const { run } = app();
+  assert.equal(run("catalog().filter(x=>stocks('Jeweler',x)).length"), 6);
+  for (const [shop, item, ok] of [
+    ["General Store", "diamond", false],
+    ["General Store", "backpack", true],
+    ["Magic Shop", "longsword +1", true],
+    ["Blacksmith", "longsword +1", false],
+  ])
+    assert.equal(
+      run("stocks('" + shop + "',referencesByName.get('" + item + "'))"),
+      ok,
+    );
+  assert.equal(
+    run(
+      "catalog().filter(x=>stocks('General Store',x)).every(x=>['Adventuring Gear','Trade Goods','Food & Drinks'].includes(category(x)))",
+    ),
+    true,
+  );
+});
+test("0.8.1 all 100 outcomes and campaign isolation", () => {
+  const { run, stored } = app(fixture);
+  run("$('table').value='basic'");
+  for (let i = 1; i <= 100; i++) {
+    const expected =
+      i === 1 || i === 100
+        ? undefined
+        : i <= 10
+          ? "Disastrous"
+          : i <= 20
+            ? "Dangerous event"
+            : i <= 50
+              ? "Bad"
+              : i <= 80
+                ? "Good"
+                : i <= 90
+                  ? "Very good"
+                  : "Exceptional event";
+    assert.equal(
+      run("$('roll').value=" + i + ";eventRoll();activeEvent?.name"),
+      expected,
+    );
+  }
+  assert.deepEqual(stored(), fixture);
 });
