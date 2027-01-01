@@ -679,3 +679,139 @@ test("0.8.1 all 100 outcomes and campaign isolation", () => {
   }
   assert.deepEqual(stored(), fixture);
 });
+function forge() {
+  const a = app(fixture);
+  a.run(
+    "updateShop(()=>{const m=newShop({name:'Forge',cityId:data.cities[0]._edilanId,specialty:'Blacksmith',notes:'',funds:10000,sell:125,buy:50,period:7});data._edilanShops.push(m);addStock(m,catalog()[0],3);return m;})",
+  );
+  assert.deepEqual(a.alerts, []);
+  return a;
+}
+test("0.9 reload and stable references", () => {
+  const d = forge().stored(),
+    m = d._edilanShops[0];
+  assert.deepEqual(app(d).stored(), d);
+  assert.equal(m.cityId, d.cities[0]._edilanId);
+  assert.equal(m.stock[0].link, "item:" + d.items[0]._edilanId);
+  assert.deepEqual(d.extension, fixture.extension);
+});
+test("0.9 regional rate, markup and buyback", () => {
+  const a = forge();
+  a.run(
+    "$('move0').value='2';shopAction('sell',0);$('move0').value='1';shopAction('buy',0)",
+  );
+  const m = a.stored()._edilanShops[0];
+  assert.equal(m.funds, 13600);
+  assert.equal(m.stock[0].qty, 2);
+  assert.equal(m.journal[0].total, 900);
+  assert.equal(m.journal[1].total, 4500);
+});
+test("0.9 stock, funds and quantity limits", () => {
+  const a = forge(),
+    d = a.stored();
+  a.run(
+    "for(const [action,n] of [['sell',4],['buy',12],['sell',0],['buy',0.5]]){$('move0').value=String(n);shopAction(action,0)}",
+  );
+  assert.equal(a.alerts.length, 4);
+  assert.deepEqual(a.stored(), d);
+});
+test("0.9 quota rollback", () => {
+  const a = forge(),
+    d = a.stored();
+  a.ctx.localStorage.setItem = () => {
+    throw Error("quota");
+  };
+  a.run("$('move0').value='1';shopAction('sell',0)");
+  assert.deepEqual(JSON.parse(a.run("JSON.stringify(data)")), d);
+  assert.deepEqual(a.stored(), d);
+});
+test("0.9 periodic restock and surplus", () => {
+  const a = forge();
+  a.run(
+    "$('move0').value='2';shopAction('sell',0);$('days').value='6';shopAction('advance')",
+  );
+  assert.equal(a.run("currentShop().stock[0].qty"), 1);
+  a.run("$('days').value='10';shopAction('advance')");
+  assert.equal(a.run("currentShop().stock[0].qty"), 3);
+  assert.equal(a.run("currentShop().last"), 14);
+  a.run("$('move0').value='1';shopAction('buy',0);shopAction('restock')");
+  assert.equal(a.run("currentShop().stock[0].qty"), 4);
+});
+test("0.9 malformed merchant import rejected", async () => {
+  const a = app(fixture),
+    d = forge().stored();
+  d._edilanShops[0].funds = -1;
+  a.ctx.file = { text: async () => JSON.stringify(d) };
+  await a.run("restore(file)");
+  assert.deepEqual(a.stored(), fixture);
+  assert.equal(a.alerts.length, 1);
+});
+test("0.9 export restore and cloud", async () => {
+  const a = forge(),
+    b = app();
+  a.run("backup()");
+  b.ctx.file = a.ctx.download;
+  await b.run("restore(file)");
+  assert.deepEqual(b.stored(), a.stored());
+  const c = app(a.stored());
+  c.connect([[], [{ updated_at: "1" }]]);
+  await c.run("syncNow()");
+  assert.deepEqual(JSON.parse(c.calls[1].body).data, a.stored());
+});
+test("0.9 rename and deleted item snapshot", () => {
+  const a = forge();
+  a.run("data.items[0].name='Renamed';data.cities[0].rates.Weapons=0");
+  assert.equal(
+    a.run("shopQuote(currentShop(),currentShop().stock[0]).name"),
+    "Renamed",
+  );
+  assert.equal(
+    a.run("shopQuote(currentShop(),currentShop().stock[0]).sell"),
+    0,
+  );
+  a.run("data.items=[]");
+  assert.equal(
+    a.run("shopQuote(currentShop(),currentShop().stock[0]).snapshot"),
+    true,
+  );
+});
+test("0.9 homonyms, adjustment and removal", () => {
+  const a = forge();
+  a.run(
+    "data.items.push({...data.items[0],_edilanId:newIdentity()});$('addItem').value='1';$('addQty').value='2';shopAction('add');$('qty1').value='4';$('target1').value='8';shopAction('adjust',1)",
+  );
+  assert.equal(a.run("currentShop().stock[1].qty"), 4);
+  a.run("shopAction('remove',0);shopAction('restock')");
+  assert.equal(a.run("currentShop().stock[0].qty"), 8);
+});
+test("0.9 purchase from player", () => {
+  const a = forge();
+  a.run(
+    "$('addItem').value=String(catalog().findIndex(x=>x.name==='Battleaxe'));$('addQty').value='2';shopAction('purchase')",
+  );
+  assert.equal(a.run("currentShop().funds"), 8800);
+  assert.equal(a.run("currentShop().stock[1].target"), 0);
+});
+test("0.9 shop rates match displayed bid, including copper rounding", () => {
+  const a = forge();
+  assert.equal(
+    a.run("bidLabel(currentShop(),catalog()[0],data.cities[0])"),
+    "9 PO",
+  );
+  assert.equal(
+    a.run(
+      "merchantPrices(currentShop(),{name:'Candle',type:'Equipment',price:.01},data.cities[0]).buy",
+    ),
+    1,
+  );
+});
+test("0.9 account isolation and no guest shops in new account", () => {
+  const a = forge();
+  a.run(
+    "changeAccount({user:{id:'new'},expires_at:9999999999,access_token:'fake'})",
+  );
+  assert.equal(a.run("currentShop()"), undefined);
+  assert.equal(a.run("data._edilanShops"), undefined);
+  a.run("changeAccount(null)");
+  assert.equal(a.stored()._edilanShops[0].name, "Forge");
+});

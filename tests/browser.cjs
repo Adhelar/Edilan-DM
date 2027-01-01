@@ -146,10 +146,61 @@ const server = require("http").createServer((req, res) => {
       data.history.push("offline");
       save();
     });
+    await p.locator("nav").getByText("Merchants").click();
+    await p.getByText("+ New merchant").click();
+    await p.fill("#shopName", "Test Forge");
+    await p.selectOption("#shopType", "Blacksmith");
+    await p.fill("#initial", "0");
+    await p.getByText("Save merchant").click();
+    await p.selectOption("#addItem", {
+      label: await p
+        .locator("#addItem option")
+        .filter({ hasText: "Battleaxe" })
+        .first()
+        .innerText(),
+    });
+    await p.fill("#addQty", "2");
+    await p.getByText("Add stock", { exact: true }).click();
+    await p.locator(".stock button").filter({ hasText: "Sell ·" }).click();
+    assert.equal(await p.evaluate(() => currentShop().funds), 11000);
+    await p.locator(".stock button").filter({ hasText: "Buy ·" }).click();
+    assert.equal(await p.evaluate(() => currentShop().funds), 10500);
+    await p.getByText("Edit merchant").click();
+    await p.fill("#period", "3");
+    await p.getByText("Save merchant").click();
+    await p.locator(".stock button").filter({ hasText: "Sell ·" }).click();
+    await p.fill("#days", "3");
+    await p.getByText("Advance days").click();
+    assert.equal(await p.evaluate(() => currentShop().stock[0].qty), 2);
+    assert.equal(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      true,
+    );
+    await p.getByText("Generate inventory").click();
+    await p.getByText("Save as merchant").click();
+    await p.fill("#shopName", "Market");
+    await p.getByText("Save merchant").click();
+    assert.equal(
+      await p.evaluate(() =>
+        currentShop().stock.reduce((a, l) => a + l.qty, 0),
+      ),
+      8,
+    );
+    console.log("Merchant save, buy, sell, restock, quick inventory OK");
+
     await p.context().setOffline(true);
     await p.reload();
     assert.equal(await capture(), reference);
-    assert.equal(await p.evaluate(() => data.history[0]), "offline");
+    assert.equal(
+      await p.evaluate(() => data.history.includes("offline")),
+      true,
+    );
+    await p.locator("nav").getByText("Merchants").click();
+    await p.selectOption("#shops", "0");
+    assert.equal(await p.evaluate(() => currentShop().funds), 11500);
+    assert.equal(await p.evaluate(() => currentShop().name), "Test Forge");
     await p.evaluate(async () => {
       const before = store.read(key());
       const db = await new Promise((resolve, reject) => {

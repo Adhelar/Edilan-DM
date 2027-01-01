@@ -1,5 +1,8 @@
 function merchantUI() {
-  return `<article><label>City <select id="mc">${data.cities.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).join("")}</select></label><label>Specialty <select id="ms">${opts(["General Store", "Blacksmith", "Alchemist", "Magic Shop", "Jeweler"], "General Store")}</select></label><label>Stock draws <input id="mq" type="number" min="1" max="50" value="8"></label><button onclick="merchantRoll()">Generate inventory</button></article><div id="merchantresult"></div>`;
+  return (
+    merchantDesk() +
+    `<article><label>City <select id="mc">${data.cities.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).join("")}</select></label><label>Specialty <select id="ms">${opts(specialties, "General Store")}</select></label><label>Stock draws <input id="mq" type="number" min="1" max="50" value="8"></label><button onclick="merchantRoll()">Generate inventory</button></article><div id="merchantresult"></div>`
+  );
 }
 let shopLabel,
   merchantStock = [];
@@ -34,10 +37,10 @@ function stocks(shop, x) {
       return false;
   }
 }
-function merchantRoll() {
-  let c = data.cities[+$("mc").value],
-    s = $("ms").value;
-  const p = catalog().filter((x) => stocks(s, x));
+
+function drawInventory(s, count) {
+  const items = catalog();
+  const p = items.filter((x) => stocks(s, x));
   if (s === "Magic Shop")
     for (let l = 0; l <= 3; l++)
       p.push({
@@ -45,21 +48,30 @@ function merchantRoll() {
         type: "Spell Scroll",
         price: scrollPrices[l],
       });
-  shopLabel = s + " — " + (c?.name || "");
-  merchantStock = [];
+
   const drawn = new Map();
-  for (let i = 0; i < num("mq", 1, 50) && p.length; i++) {
-    let x = p[Math.floor(Math.random() * p.length)],
-      old = drawn.get(x);
-    if (old) old.qty++;
-    else {
-      const line = { ...x, qty: 1, price: localPrice(x, c) };
-      drawn.set(x, line);
-      merchantStock.push(line);
-    }
+  for (let i = 0; i < count && p.length; i++) {
+    const x = p[Math.floor(Math.random() * p.length)];
+    if (!drawn.has(x))
+      drawn.set(x, { item: x, index: items.indexOf(x), qty: 0 });
+    drawn.get(x).qty++;
   }
+  return [...drawn.values()];
+}
+function merchantRoll() {
+  const city = +$("mc").value,
+    c = data.cities[city],
+    s = $("ms").value;
+  shopLabel = s + " — " + (c?.name || "");
+  const rows = drawInventory(s, num("mq", 1, 50));
+  quickContext = { city, specialty: s, rows, epoch };
+  merchantStock = rows.map(({ item, qty }) => ({
+    ...item,
+    qty,
+    price: localPrice(item, c),
+  }));
   $("merchantresult").innerHTML =
-    `<article><h3>${esc(c?.name || "")} — ${esc(s)}</h3>${merchantStock.map((x) => `<p>${x.qty} × ${esc(x.name)} — ${cash(x.price)} each</p>`).join("")}<button onclick="saveMerchant(this)">Save inventory</button></article>`;
+    `<article><h3>${esc(c?.name || "")} — ${esc(s)}</h3>${merchantStock.map((x) => `<p>${x.qty} × ${esc(x.name)} — ${cash(x.price)} each</p>`).join("")}<button onclick="saveMerchant(this)">Save inventory</button><button onclick="shopEditor('quick')">Save as merchant</button></article>`;
 }
 function saveMerchant(b) {
   data.history.unshift(

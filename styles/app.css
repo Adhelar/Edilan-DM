@@ -229,3 +229,63 @@ pre {
 #main input {
   max-width: calc(100% - 8px);
 }
+
+.shopbar {
+  display: flex;
+  gap: 10px;
+  align-items: end;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.shopbar label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+  color: #e2c28b;
+}
+.shopbar input {
+  width: 125px;
+}
+.shopbar select {
+  width: 100%;
+  min-width: 0;
+}
+.shopbar button {
+  border-color: #826840;
+}
+.shopbar button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+.shop article,
+.shop pre {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.shop pre {
+  white-space: pre-wrap;
+}
+.shop summary {
+  cursor: pointer;
+  color: #e2c28b;
+  padding: 10px 0;
+}
+.stock {
+  border-left: 3px solid #ac884e;
+}
+.shop b {
+  color: #f6dcac;
+}
+@media (max-width: 600px) {
+  .shopbar > * {
+    flex: 1 1 100%;
+  }
+  .shopbar input {
+    width: 100%;
+  }
+  .shop input,
+  .shop textarea {
+    max-width: 100%;
+  }
+}

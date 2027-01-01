@@ -22,7 +22,7 @@ function dashboard() {
     ["Loot", "◇", "Loot Generator", "Treasure & Spell Scrolls"],
     ["Prices", "◉", "Price Compendium", "Equipment prices"],
     ["Spells", "✧", "Spell Library", "Spells & Magic"],
-    ["Merchants", "▤", "Merchants", "Random shop inventories"],
+    ["Merchants", "▤", "Merchants", "Stock, trades & restocking"],
     ["Cities", "♜", "Cities of Edilan", "Regional Economy"],
     ["History", "◷", "Session History", "Saved Encounters"],
   ];

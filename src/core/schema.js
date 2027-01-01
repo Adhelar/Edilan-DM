@@ -72,6 +72,7 @@ function validate(d) {
   )
     throw Error("Invalid campaign structure");
   checkVersion(d);
+  validateShops(d);
   checkIdentities(d, false);
   return d;
 }

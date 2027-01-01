@@ -1,10 +1,12 @@
-# EDILAN — 0.8.1 · Phase 3
+# EDILAN — 0.9.0 · Phase 4
 
 Compagnon de campagne pour D&D 5e (2014). Consulter [la procédure de récupération des données 0.5](PHASE-1.md) avant utilisation. Le fichier README.txt décrit le prototype 0.1 et reste conservé à titre historique.
 
 Consulter [la structure modulaire et les consignes de migration](PHASE-2.md). Garder src/ et styles/ avec index.html.
 
 [Catalogue, variantes et tarifs régionaux](PHASE-3.md)
+
+[Guide des marchands persistants](PHASE-4.md)
 
 ## Démarrage
 
@@ -49,4 +51,5 @@ Voir [le dossier de référence et la procédure de restauration](PHASE-0.md).
 ## 0.8.1
 
 Les montants courants utilisent des pièces entières. Le prix et le budget acceptent un montant principal et des compléments en PA et PC. Les données restent en PO et les archives textuelles existantes sont inchangées. Les pierres précieuses sont réservées au joaillier. La table Basic encounters propose 18 scènes réparties sur six plages, avec 1 et 100 au choix du MJ. Les tables personnelles restent accessibles dans le sélecteur.
+
 

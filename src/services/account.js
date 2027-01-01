@@ -66,6 +66,8 @@ function changeAccount(s) {
   activeEvent = null;
   currentLoot = null;
   merchantStock = [];
+  selectedShop = null;
+  quickContext = null;
   details = [];
   eventLoot = [];
   locked = [];
