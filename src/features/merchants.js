@@ -15,11 +15,15 @@ function stocks(shop, x) {
     referencesByName.get(x.name.toLowerCase())?.category === "Gemstones"
   )
     return shop === "Jeweler";
+  if (["Gold (1 lb.)", "Platinum (1 lb.)"].includes(x.name))
+    return shop === "Jeweler";
+  if (x.rarity === "Artifact") return false;
   const mundane = !x.rarity || x.rarity === "Mundane";
   switch (shop) {
     case "General Store":
       return (
         mundane &&
+        !(x.referenceId?.startsWith?.("dnd5e:") && x.price > 100) &&
         ["Equipment", "Trade Goods"].includes(x.type) &&
         ["Adventuring Gear", "Trade Goods", "Food & Drinks"].includes(group)
       );

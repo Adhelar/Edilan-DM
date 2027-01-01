@@ -155,9 +155,11 @@ function itemList() {
         (kind === "Any" || x.type === kind) &&
         (rare === "All" || x.rarity === rare) &&
         (scope === "All" ||
-          (scope === "Reference"
-            ? i >= data.items.length
-            : i < data.items.length)),
+          (scope === "Foundry"
+            ? String(x.source ?? "").startsWith("Foundry ·")
+            : scope === "Reference"
+              ? i >= data.items.length
+              : i < data.items.length)),
     );
   $("ilist").innerHTML =
     "<small>" +

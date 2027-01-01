@@ -41,7 +41,7 @@ function renderItems() {
   $("main").innerHTML =
     '<h2>Item Compendium</h2><button onclick="editItem(-1)">+ Item</button><input id="iq" placeholder="Search" oninput="itemList()"><select id="ifilter" onchange="itemList()">' +
     opts(["All", ...categories()], "All") +
-    `</select><div class="filters"><label>Type<select id="kindFilter" onchange="itemList()">${opts(types, "Any")}</select></label><label>Rarity<select id="rareFilter" onchange="itemList()">${opts(["All", ...rarities], "All")}</select></label><label>Collection<select id="scopeFilter" onchange="itemList()">${opts(["All", "Personal", "Reference"], "All")}</select></label></div><div id="ilist"></div>`;
+    `</select><div class="filters"><label>Type<select id="kindFilter" onchange="itemList()">${opts(types, "Any")}</select></label><label>Rarity<select id="rareFilter" onchange="itemList()">${opts(["All", ...rarities], "All")}</select></label><label>Collection<select id="scopeFilter" onchange="itemList()">${opts(["All", "Personal", "Reference", "Foundry"], "All")}</select></label></div><div id="ilist"></div>`;
   itemList();
 }
 function renderPrices() {
@@ -60,6 +60,7 @@ function tablesUI() {
 function dataUI() {
   return (
     '<button onclick="backup()">Export JSON</button><label>Import JSON (replaces local data)<input type="file" accept=".json" onchange="restore(this.files[0])"></label><p>Cloud sync: use the account controls above.</p>' +
+    '<article><h3>Foundry · 2014</h3><p>SRD 5.1 by Wizards of the Coast LLC, adapted from Foundry dnd5e. <a href="./FOUNDRY-NOTICE.md">Sources &amp; CC BY 4.0</a></p><label>Add items only (EDILAN item pack)<input type="file" accept=".json" onchange="mergeItemPack(this.files[0])"></label><small>Existing items and campaign data are kept. Imported items can sync when signed in.</small></article>' +
     recoveryUI()
   );
 }

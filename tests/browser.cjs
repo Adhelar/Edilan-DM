@@ -104,9 +104,13 @@ const server = require("http").createServer((req, res) => {
     await p.selectOption("#currency", "PA");
     assert.match(await p.innerText("#pr"), /150 PA/);
     await p.locator("nav").getByText("Items", { exact: true }).click();
+    await p.selectOption("#scopeFilter", "Foundry");
+    await p.fill("#iq", "spyglass");
+    assert.ok((await p.locator(".itemline").count()) > 0);
+    await p.selectOption("#scopeFilter", "All");
     await p.fill("#iq", "battleaxe");
     await p.selectOption("#kindFilter", "Weapon");
-    await p.locator(".itemline").click();
+    await p.locator(".itemline").first().click();
     await p.getByText("Create variant").click();
     await p.fill("#n", "Épreuve");
     await p.fill("#p", "3");

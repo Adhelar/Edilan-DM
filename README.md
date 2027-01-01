@@ -1,4 +1,4 @@
-# EDILAN — 0.9.0 · Phase 4
+# EDILAN — 0.9.1 · Phase 4
 
 Compagnon de campagne pour D&D 5e (2014). Consulter [la procédure de récupération des données 0.5](PHASE-1.md) avant utilisation. Le fichier README.txt décrit le prototype 0.1 et reste conservé à titre historique.
 
@@ -19,7 +19,7 @@ Aucune compilation ni installation de paquet. Le navigateur doit prendre en char
 | Écran | Comportement à préserver |
 |---|---|
 | Home | Navigation et raccourcis |
-| Items | 80 références, variantes, recherche et filtres combinés |
+| Items | 835 références, variantes, recherche et filtres combinés |
 | Tables | d100, choix pondérés, verrouillage, relance, édition JSON et archivage manuel |
 | Loot | Type, rareté, niveau, quantité et budget aux prix de base |
 | Prices | Tarifs par ville et catégorie, conversion entre cinq devises |
@@ -52,4 +52,11 @@ Voir [le dossier de référence et la procédure de restauration](PHASE-0.md).
 
 Les montants courants utilisent des pièces entières. Le prix et le budget acceptent un montant principal et des compléments en PA et PC. Les données restent en PO et les archives textuelles existantes sont inchangées. Les pierres précieuses sont réservées au joaillier. La table Basic encounters propose 18 scènes réparties sur six plages, avec 1 et 100 au choix du MJ. Les tables personnelles restent accessibles dans le sélecteur.
 
+
+
+## 0.9.1 · Catalogue Foundry
+
+Items → Collection → Foundry filtre les références importées. Les fiches publiques proviennent des compendiums items et tradegoods de dnd5e, limités aux entrées 2014 sous CC BY 4.0. Voir [attribution](FOUNDRY-NOTICE.md). Les 80 références existantes sont prioritaires. Les parchemins génériques restent sous le contrôle du générateur EDILAN. Les montants des objets magiques sont indicatifs. Les effets automatisés, macros et images Foundry ne sont pas importés.
+
+Pour ajouter un lot privé au format edilan-items-1, utiliser Data → Add items only. La confirmation indique les noms ajoutés et le nombre de doublons ignorés. Une campagne connectée peut synchroniser ces nouvelles fiches. Import JSON reste réservé à la restauration complète.
 

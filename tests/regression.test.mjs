@@ -95,7 +95,7 @@ function app(initial, accept = true) {
 test("Référence 0.5 : catalogue, sorts et contenu initial", () => {
   const { run } = app();
   assert.equal(run("seedItems.length"), 50);
-  assert.equal(run("catalog().length"), 80);
+  assert.equal(run("catalog().length"), 835);
   assert.equal(run("spells.flat().length"), 25);
   assert.equal(run("data.cities[0].name"), "Garde Chastel");
   assert.equal(run("data.tables[0].name"), "Road Encounters");
@@ -488,7 +488,7 @@ test("0.7 : ressources du document et précache cohérents", () => {
 });
 test("0.8 : 80 références distinctes et classées sans changer les 50 originales", () => {
   const { run } = app();
-  assert.equal(run("new Set(referenceItems.map(x=>x.referenceId)).size"), 80);
+  assert.equal(run("new Set(referenceItems.map(x=>x.referenceId)).size"), 835);
   assert.equal(
     run(
       "referenceItems.every(x=>baseCats.includes(x.category)&&x.source&&x.price!=null)",
@@ -579,7 +579,7 @@ test("0.8 : deux marchandises homonymes conservent leurs prix respectifs", () =>
     items: [fixture.items[0], { ...fixture.items[0], price: 25 }],
   });
   a.run(
-    "let rolls=[0,1.1/catalog().filter(x=>['Armor','Weapon'].includes(x.type)&&x.price!=null).length];Math.random=()=>rolls.shift();$('mc').value=0;$('ms').value='Blacksmith';$('mq').value=2;merchantRoll()",
+    "let rolls=[0,1.1/catalog().filter(x=>stocks('Blacksmith',x)).length];Math.random=()=>rolls.shift();$('mc').value=0;$('ms').value='Blacksmith';$('mq').value=2;merchantRoll()",
   );
   assert.equal(a.run("merchantStock.length"), 2);
   assert.equal(a.run("merchantStock[0].price"), 18);
@@ -636,7 +636,12 @@ test("0.8.1 whole coins and carry", () => {
 });
 test("0.8.1 shop specialties", () => {
   const { run } = app();
-  assert.equal(run("catalog().filter(x=>stocks('Jeweler',x)).length"), 6);
+  assert.equal(
+    run(
+      "catalog().filter(x=>stocks('Jeweler',x)&&category(x)==='Gemstones').length",
+    ),
+    6,
+  );
   for (const [shop, item, ok] of [
     ["General Store", "diamond", false],
     ["General Store", "backpack", true],
@@ -814,4 +819,70 @@ test("0.9 account isolation and no guest shops in new account", () => {
   assert.equal(a.run("data._edilanShops"), undefined);
   a.run("changeAccount(null)");
   assert.equal(a.stored()._edilanShops[0].name, "Forge");
+});
+test("Foundry · public 2014 only, priced and plain text", () => {
+  const a = app();
+  assert.equal(a.run("foundryItems.length"), 755);
+  assert.ok(
+    a.run(
+      "foundryItems.every(x=>x.referenceId.startsWith('dnd5e:')&&x.price>0&&x.desc&&!/<[^>]*>|@UUID/.test(x.desc))",
+    ),
+  );
+  assert.equal(a.run("referencesByName.get('longsword').price"), 15);
+  assert.equal(
+    a.run("stocks('General Store',referencesByName.get('platinum (1 lb.)'))"),
+    false,
+  );
+  assert.equal(
+    a.run("stocks('General Store',referencesByName.get('spyglass'))"),
+    false,
+  );
+  assert.equal(a.run("referencesByName.get('glaive +1').type"), "Weapon");
+});
+test("Private item pack · additive and idempotent", async () => {
+  const a = app(fixture);
+  const item = {
+    name: "Example",
+    type: "Weapon",
+    rarity: "Rare",
+    referenceId: "world:demo",
+    price: null,
+    source: "Foundry · test",
+    desc: "Text",
+  };
+  a.ctx.file = {
+    text: async () =>
+      JSON.stringify({ format: "edilan-items-1", items: [item, item] }),
+  };
+  await a.run("mergeItemPack(file)");
+  await a.run("mergeItemPack(file)");
+  const d = a.stored();
+  assert.equal(d.items.length, 2);
+  assert.deepEqual(d.items[0], fixture.items[0]);
+  assert.deepEqual(d.history, fixture.history);
+  assert.deepEqual(d.tables, fixture.tables);
+  assert.equal(d.items[1].price, null);
+});
+test("Private pack · cancel or reject invalid entries without touching workspace", async () => {
+  for (const accept of [false, true]) {
+    const a = app(fixture, accept);
+    a.ctx.file = {
+      text: async () =>
+        JSON.stringify({
+          format: "edilan-items-1",
+          items: [
+            {
+              name: "Example",
+              type: "Weapon",
+              rarity: "Rare",
+              referenceId: "world:demo",
+              price: accept ? -1 : 20,
+              source: "Foundry",
+            },
+          ],
+        }),
+    };
+    await a.run("mergeItemPack(file)");
+    assert.deepEqual(a.stored(), fixture);
+  }
 });

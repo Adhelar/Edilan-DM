@@ -94,6 +94,7 @@ const referenceItems = [...seedItems, ...extraReferences].map((x) => ({
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/-$/, ""),
 }));
+referenceItems.push(...foundryItems);
 const referencesByName = new Map(
   referenceItems.map((x) => [x.name.toLowerCase(), x]),
 );
