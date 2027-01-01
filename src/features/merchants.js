@@ -44,7 +44,7 @@ function stocks(shop, x) {
 
 function drawInventory(s, count) {
   const items = catalog();
-  const p = items.filter((x) => stocks(s, x));
+  const p = items.filter((x) => !scrollReferences.has(x) && stocks(s, x));
   if (s === "Magic Shop")
     for (let l = 0; l <= 3; l++)
       p.push({

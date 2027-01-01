@@ -2,7 +2,7 @@
 
 This work includes material taken from the System Reference Document 5.1 ("SRD 5.1") by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
-Adapted from the Foundry VTT dnd5e system (https://github.com/foundryvtt/dnd5e), items and tradegoods packs. Records selected for 2014 and CC-BY-4.0. Changes include removal of markup and interactive links, simplification of item statistics, price conversion, EDILAN categories and duplicate removal. Foundry prices for magical items are estimates. No Foundry software, images or private world data are embedded in the public catalogue.
+Adapted from the Foundry VTT dnd5e system (https://github.com/foundryvtt/dnd5e), items, tradegoods and spells packs. Records selected for 2014 and CC-BY-4.0. Changes include removal of markup and interactive links, simplification of item statistics, price conversion, EDILAN categories and duplicate removal. Foundry prices for magical items are estimates. No Foundry software, images or private world data are embedded in the public catalogue.
 
 ## System license
 Copyright 2021 Andrew Clayton

@@ -1,4 +1,4 @@
-const CACHE = "edilan-foundation-091";
+const CACHE = "edilan-foundation-092";
 const assets = [
   "./index.html",
   "./manifest.json",
@@ -13,6 +13,7 @@ const assets = [
   "./src/services/backups.js",
   "./src/services/account.js",
   "./src/services/sync.js",
+  "./src/data/spells.js",
   "./src/features/loot.js",
   "./src/features/encounters.js",
   "./src/features/merchants.js",

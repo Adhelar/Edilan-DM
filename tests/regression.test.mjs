@@ -95,8 +95,10 @@ function app(initial, accept = true) {
 test("Référence 0.5 : catalogue, sorts et contenu initial", () => {
   const { run } = app();
   assert.equal(run("seedItems.length"), 50);
-  assert.equal(run("catalog().length"), 835);
+  assert.equal(run("catalog().length"), 1154);
   assert.equal(run("spells.flat().length"), 25);
+  assert.equal(run("spellLibrary.length"), 319);
+  assert.equal(run("scrollReferences.size"), 319);
   assert.equal(run("data.cities[0].name"), "Garde Chastel");
   assert.equal(run("data.tables[0].name"), "Road Encounters");
   assert.equal(run("categories().length"), 10);
@@ -488,7 +490,7 @@ test("0.7 : ressources du document et précache cohérents", () => {
 });
 test("0.8 : 80 références distinctes et classées sans changer les 50 originales", () => {
   const { run } = app();
-  assert.equal(run("new Set(referenceItems.map(x=>x.referenceId)).size"), 835);
+  assert.equal(run("new Set(referenceItems.map(x=>x.referenceId)).size"), 1154);
   assert.equal(
     run(
       "referenceItems.every(x=>baseCats.includes(x.category)&&x.source&&x.price!=null)",
@@ -885,4 +887,12 @@ test("Private pack · cancel or reject invalid entries without touching workspac
     await a.run("mergeItemPack(file)");
     assert.deepEqual(a.stored(), fixture);
   }
+});
+
+test("Minimum du butin et parchemins 2014", () => {
+  const { run } = app();
+  assert.equal(run("rewards('Spell Scroll','Common',1,100,2,100).reduce((s,x)=>s+x.price,0)"),100);
+  assert.equal(run("rewards('Spell Scroll','Common',0,50,2,50.01).length"),0);
+  assert.equal(run("rewards('Spell Scroll','Common',0,49.99,2,25.01).length"),0);
+  assert.equal(run("spellList('Fireball').includes('8d6')"),true);
 });
