@@ -75,6 +75,16 @@ function storeShop(mode) {
     return m;
   });
 }
+function deleteMerchant() {
+  const m = currentShop();
+  if (!m || !confirm("Delete " + m.name + " including inventory and ledger?"))
+    return;
+  updateShop((shop) => {
+    checkpoint("deletion", JSON.stringify(data));
+    data._edilanShops.splice(data._edilanShops.indexOf(shop), 1);
+    selectedShop = null;
+  });
+}
 function merchantDesk() {
   const shops = data._edilanShops || [],
     m = currentShop();
@@ -84,7 +94,7 @@ function shopDetail(m) {
   const items = catalog(),
     city = data.cities.find((c) => c._edilanId === m.cityId);
   return `<article><h2>${esc(m.name)}</h2><p>${esc(city.name)} · ${esc(m.specialty)} · Day ${m.day}</p>
- <div class="shopbar"><b>Purse · ${cash(m.funds / 100)}</b><span>Sells ${m.sell}% · Buys ${m.buy}%</span><button onclick="shopEditor('edit')">Edit merchant</button></div>
+ <div class="shopbar"><b>Purse · ${cash(m.funds / 100)}</b><span>Sells ${m.sell}% · Buys ${m.buy}%</span><button onclick="shopEditor('edit')">Edit merchant</button><button onclick="deleteMerchant()">Delete merchant</button></div>
  ${m.notes ? "<pre>" + esc(m.notes) + "</pre>" : ""}
  <p>Next restock · Day ${m.last + m.period} (every ${m.period} days)</p>
  <div class="shopbar">${shopField("Campaign days", "days", 1, 1)}<button onclick="shopAction('advance')">Advance days</button><button onclick="shopAction('restock')">Restock now</button></div>
@@ -97,7 +107,7 @@ function shopDetail(m) {
 function stockCard(m, l, i, items) {
   const q = shopQuote(m, l, items);
   const price = (v) => (v == null ? "Unavailable" : cash(v / 100));
-  return `<article class="stock"><b>${esc(q.name)}</b> · ${l.qty} in stock · Target ${l.target}
+  return `<article class="stock"><b>${stockIcon(l.item)} ${esc(q.name)}</b> · ${l.qty} in stock · Target ${l.target}
  ${q.snapshot ? "<small> · Stored price</small>" : ""}
  <div class="shopbar">${shopField("Units", "move" + i, 1, 1)}
  <button ${!l.qty || q.sell === null ? "disabled" : ""} onclick="shopAction('sell',${i})">Sell · ${price(q.sell)} each</button>

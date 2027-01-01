@@ -216,6 +216,13 @@ function advanceShop(m, days) {
 }
 // Only publish changes after the entire candidate document has passed validation.
 function updateShop(change) {
+  return updateCampaign(() => {
+    data._edilanShops ??= [];
+    const m = change(currentShop());
+    if (m) selectedShop = m.id;
+  });
+}
+function updateCampaign(apply) {
   const original = data,
     previous = selectedShop;
   try {
@@ -225,15 +232,13 @@ function updateShop(change) {
       );
     checkState();
     data = prepareDocument(original);
-    data._edilanShops ??= [];
-    const m = change(currentShop());
-    if (m) selectedShop = m.id;
+    apply();
     validate(data);
     if (!save()) {
       data = original;
       selectedShop = previous;
       unsaved = false;
-      status("Shop change cancelled. Check storage and retry.");
+      status("Change cancelled. Check storage and retry.");
       return false;
     }
   } catch (e) {

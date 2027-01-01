@@ -191,7 +191,7 @@ function cityUI() {
             })
             .join(
               "",
-            )}</div><button onclick="resetRates(${i})">Reset to 100%</button></article>`,
+            )}</div><button onclick="resetRates(${i})">Reset to 100%</button><button onclick="deleteCity(${i})">Delete city</button></article>`,
       )
       .join("")
   );
@@ -203,6 +203,22 @@ function resetRates(i) {
     save();
     render();
   }
+}
+function deleteCity(i) {
+  const c = data.cities[i];
+  if (!c) return;
+  if (data._edilanShops?.some((m) => m.cityId === c._edilanId))
+    return alert("Move or delete this city's merchants first.");
+  if (
+    !confirm(
+      "Delete " + c.name + " including regional prices and its schedule?",
+    )
+  )
+    return;
+  updateCampaign(() => {
+    checkpoint("deletion", JSON.stringify(data));
+    data.cities.splice(i, 1);
+  });
 }
 function addCity() {
   const name = prompt("City name");

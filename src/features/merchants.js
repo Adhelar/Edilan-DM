@@ -1,3 +1,20 @@
+function stockIcon(x) {
+  const icons = new Map([
+    ["Weapons", "⚔️"],
+    ["Armor & Shields", "🛡️"],
+    ["Adventuring Gear", "🎒"],
+    ["Food & Drinks", "🍞"],
+    ["Potions", "🧪"],
+    ["Gemstones", "💎"],
+    ["Spell Scrolls", "📜"],
+    ["Magic Items", "🪄"],
+    ["Trade Goods", "⚖️"],
+    ["Services", "🔧"],
+  ]);
+  return (
+    '<span aria-hidden="true">' + (icons.get(category(x)) || "📦") + "</span>"
+  );
+}
 function merchantUI() {
   return (
     merchantDesk() +
@@ -75,7 +92,7 @@ function merchantRoll() {
     price: localPrice(item, c),
   }));
   $("merchantresult").innerHTML =
-    `<article><h3>${esc(c?.name || "")} — ${esc(s)}</h3>${merchantStock.map((x) => `<p>${x.qty} × ${esc(x.name)} — ${cash(x.price)} each</p>`).join("")}<button onclick="saveMerchant(this)">Save inventory</button><button onclick="shopEditor('quick')">Save as merchant</button></article>`;
+    `<article><h3>${esc(c?.name || "")} — ${esc(s)}</h3>${merchantStock.map((x) => `<p>${stockIcon(x)} ${x.qty} × ${esc(x.name)} — ${cash(x.price)} each</p>`).join("")}<button onclick="saveMerchant(this)">Save inventory</button><button onclick="shopEditor('quick')">Save as merchant</button></article>`;
 }
 function saveMerchant(b) {
   data.history.unshift(

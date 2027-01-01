@@ -8,6 +8,7 @@ const tabs = [
   "Spells",
   "Merchants",
   "Cities",
+  "Sessions",
   "History",
   "Data",
 ];
@@ -24,6 +25,7 @@ function dashboard() {
     ["Spells", "✧", "Spell Library", "Spells & Magic"],
     ["Merchants", "▤", "Merchants", "Stock, trades & restocking"],
     ["Cities", "♜", "Cities of Edilan", "Regional Economy"],
+    ["Sessions", "◫", "Sessions & Calendar", "Campaign date and city activities"],
     ["History", "◷", "Session History", "Saved Encounters"],
   ];
   return (
@@ -77,6 +79,7 @@ const screens = {
   Loot: lootUI,
   Spells: spellUI,
   Merchants: merchantUI,
+  Sessions: sessionsUI,
 };
 function render() {
   editing = false;

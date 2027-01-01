@@ -62,10 +62,12 @@ function validate(d) {
           optional(x[k], (v) => typeof v === "string"),
         ),
     ) ||
+    !optional(d._edilanClock, validClock) ||
     !Array.isArray(d.cities) ||
     !d.cities.every(
       (c) =>
         named(c) &&
+        optional(c._edilanSchedule, validSchedule) &&
         optional(c.mult, number) &&
         optional(c.rates, (r) => record(r) && Object.values(r).every(number)),
     )

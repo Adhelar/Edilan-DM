@@ -896,3 +896,30 @@ test("Minimum du butin et parchemins 2014", () => {
   assert.equal(run("rewards('Spell Scroll','Common',0,49.99,2,25.01).length"),0);
   assert.equal(run("spellList('Fireball').includes('8d6')"),true);
 });
+test("0.9.3 city dependency, deletion and cancellation", () => {
+  const a = forge();
+  const before = a.stored();
+  a.run("deleteCity(0)");
+  assert.deepEqual(a.stored(), before);
+  const cancelled = app(before, false);
+  cancelled.run("selectedShop=data._edilanShops[0].id;deleteMerchant()");
+  assert.deepEqual(cancelled.stored(), before);
+  a.run("deleteMerchant();deleteCity(0)");
+  assert.equal(a.stored()._edilanShops.length, 0);
+  assert.equal(a.stored().cities.length, 0);
+  assert.deepEqual(a.stored().items, before.items);
+});
+test("0.9.3 date rollover, schedule isolation and reload", async () => {
+  const a = app({...fixture,cities:[...fixture.cities,{name:"Other"}]});
+  a.run("go('Sessions');$('campaignYear').value='1';$('campaignMonth').value='12';$('campaignDay').value='30';$('sessionNo').value='4';saveClock('day')");
+  assert.deepEqual(a.stored()._edilanClock,{session:4,year:2,month:1,day:1});
+  const file={text:async()=>JSON.stringify({city:"Ville test",events:[{days:[1],title:"Festival",notes:"<test>"}]})};
+  a.ctx.file=file;
+  await a.run("importSchedule(file)");
+  const b=app(a.stored());
+  assert.match(b.run("cityAgenda()"), /&lt;test&gt;/);
+  assert.doesNotMatch(b.run("calendarCity=1;cityAgenda()"), /Festival/);
+  b.ctx.file=file;
+  await b.run("go('Sessions');importSchedule(file)");
+  assert.equal(b.stored().cities[1]._edilanSchedule,undefined);
+});
