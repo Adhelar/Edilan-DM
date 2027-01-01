@@ -1,0 +1,188 @@
+const coins = { PC: 1, PA: 10, PE: 50, PO: 100, PP: 1000 };
+// Decimal multiplication before rounding. One half copper rounds up.
+function decimalParts(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n < 0) throw Error("Invalid amount");
+  const [digits, exponent = "0"] = String(n).split("e");
+  const [whole, fraction = ""] = digits.split(".");
+  return [BigInt(whole + fraction), Number(exponent) - fraction.length];
+}
+function copperAtRate(price, rate = 100) {
+  const [a, b] = decimalParts(price),
+    [c, d] = decimalParts(rate);
+  const power = b + d;
+  if (power >= 0) return a * c * 10n ** BigInt(power);
+  const divisor = 10n ** BigInt(-power);
+  return (a * c + divisor / 2n) / divisor;
+}
+function cash(value, unit = "PO") {
+  if (!Object.hasOwn(coins, unit)) unit = "PO";
+  const pc = copperAtRate(value);
+  const scale = BigInt(coins[unit]);
+  const decimal = String(((pc * 1000n) / scale) % 1000n)
+    .padStart(3, "0")
+    .replace(/0+$/, "");
+  return String(pc / scale) + (decimal ? "." + decimal : "") + " " + unit;
+}
+function asGold(value, unit) {
+  if (!Object.hasOwn(coins, unit)) throw Error("Unknown currency");
+  const [amount, power] = decimalParts(value);
+  const n = Number(String(amount * BigInt(coins[unit])) + "e" + (power - 2));
+  if (!Number.isFinite(n)) throw Error("Price too high");
+  return n;
+}
+function categories() {
+  return [
+    ...new Set([
+      ...baseCats,
+      ...(data.categories || []),
+      ...data.items.map((x) => x.category).filter(Boolean),
+      ...data.cities.flatMap((c) => Object.keys(c.rates || {})),
+    ]),
+  ];
+}
+function category(x) {
+  if (x.category) return x.category;
+  if (typeGroups.has(x.type)) return typeGroups.get(x.type);
+  const known = referencesByName.get(x.name?.toLowerCase());
+  if (known) return known.category;
+  if (/\b(rations?|bread|cheese|ale|wine|meal|meat|food)\b/i.test(x.name))
+    return "Food & Drinks";
+  if (
+    /\b(ruby|diamond|emerald|sapphire|agate|gemstone|amethyst|topaz|opal)\b/i.test(
+      x.name,
+    )
+  )
+    return "Gemstones";
+  return "Adventuring Gear";
+}
+function factor(c, k) {
+  return (
+    (c?.rates && Object.hasOwn(c.rates, k) ? c.rates[k] : null) ??
+    c?.mult ??
+    100
+  );
+}
+function quote(x, c) {
+  const group = category(x),
+    rate = factor(c, group);
+  const copper = x.price == null ? null : copperAtRate(x.price, rate);
+  return {
+    category: group,
+    basePrice: x.price,
+    rate,
+    copper,
+    price: copper === null ? null : Number(copper) / 100,
+  };
+}
+function localPrice(x, c) {
+  return quote(x, c).price;
+}
+function setRate(i, j, v) {
+  const c = data.cities[i],
+    k = categories()[j];
+  if (
+    !c ||
+    (j !== -1 && !k) ||
+    String(v).trim() === "" ||
+    !Number.isFinite(+v) ||
+    +v < 0 ||
+    +v > 1000
+  ) {
+    status("Enter a rate between 0 and 1000%.");
+    return false;
+  }
+  if (j === -1) c.mult = +v;
+  else c.rates = { ...c.rates, [k]: +v };
+  return save();
+}
+function refreshRates(i) {
+  const c = data.cities[i];
+  categories().forEach((k, j) => {
+    const field = $("rate-" + i + "-" + j);
+    if (!field) return;
+    const custom = Object.hasOwn(c.rates || {}, k);
+    field.value = factor(c, k);
+    $("inherit-" + i + "-" + j).disabled = !custom;
+    $("inherit-" + i + "-" + j).textContent = custom
+      ? "Use city rate"
+      : "Inherited";
+  });
+}
+function changeRate(field, i, j) {
+  if (!setRate(i, j, field.value))
+    field.value =
+      j === -1
+        ? (data.cities[i].mult ?? 100)
+        : factor(data.cities[i], categories()[j]);
+  refreshRates(i);
+}
+function inheritRate(i, j) {
+  const c = data.cities[i],
+    k = categories()[j];
+  if (!Object.hasOwn(c.rates || {}, k)) return;
+  delete c.rates[k];
+  save();
+  refreshRates(i);
+}
+function addCategory() {
+  const n = prompt("Category name")?.trim();
+  if (n && !categories().includes(n)) {
+    data.categories = [...(data.categories || []), n];
+    save();
+    render();
+  }
+}
+function cityUI() {
+  return (
+    '<h2>Regional Economy</h2><p>100% = base price. Categories inherit the city rate until edited.</p><button onclick="addCity()">+ City</button><button onclick="addCategory()">+ Category</button>' +
+    data.cities
+      .map(
+        (c, i) =>
+          `<article><h3>${esc(c.name)}</h3><label>City rate (%) <input id="city-${i}" type="number" step="any" min="0" max="1000" value="${esc(c.mult ?? 100)}" onchange="changeRate(this,${i},-1)"></label><div class="rates">${categories()
+            .map((k, j) => {
+              const custom = Object.hasOwn(c.rates || {}, k);
+              return `<div><label>${esc(k)} (%)<input type="number" id="rate-${i}-${j}" step="any" min="0" max="1000" value="${esc(factor(c, k))}" onchange="changeRate(this,${i},${j})"></label><button id="inherit-${i}-${j}" onclick="inheritRate(${i},${j})" ${custom ? "" : "disabled"}>${custom ? "Use city rate" : "Inherited"}</button></div>`;
+            })
+            .join(
+              "",
+            )}</div><button onclick="resetRates(${i})">Reset to 100%</button></article>`,
+      )
+      .join("")
+  );
+}
+function resetRates(i) {
+  if (confirm("Reset the city and all category prices to 100%?")) {
+    data.cities[i].mult = 100;
+    data.cities[i].rates = {};
+    save();
+    render();
+  }
+}
+function addCity() {
+  const name = prompt("City name");
+  if (name) {
+    data.cities.push({ name, mult: 100 });
+    save();
+    render();
+  }
+}
+function regionalPrices() {
+  const c = data.cities[+$("pc").value],
+    q = $("ps").value,
+    k = $("pfilter")?.value || "All",
+    unit = $("currency")?.value || "PO";
+  $("pr").innerHTML =
+    catalog()
+      .filter(
+        (x) =>
+          x.price != null &&
+          matchesItem(x, q) &&
+          (k === "All" || category(x) === k),
+      )
+      .map((x) => {
+        const result = quote(x, c);
+        return `<article>${esc(x.name)} <b>${cash(result.price, unit)}</b><small> · Base ${cash(x.price, unit)} · ${esc(result.category)} · ${esc(result.rate)}%</small></article>`;
+      })
+      .join("") || "<p>No matching prices.</p>";
+}

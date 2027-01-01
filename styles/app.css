@@ -1,0 +1,231 @@
+body {
+  background: #171b22;
+  color: #eee;
+  font: 17px system-ui;
+  margin: 24px;
+  max-width: 1000px;
+}
+h1,
+h2 {
+  color: #e2c28b;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  background: #292f38;
+  border: 1px solid #62666c;
+  border-radius: 8px;
+  padding: 12px;
+  margin: 4px;
+  box-sizing: border-box;
+}
+button {
+  cursor: pointer;
+}
+textarea {
+  width: 100%;
+  min-height: 120px;
+}
+article {
+  background: #222831;
+  padding: 16px;
+  border-radius: 12px;
+  margin: 10px 0;
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+}
+label {
+  display: block;
+}
+small {
+  color: #b9bec7;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  max-width: 1200px;
+  margin: auto;
+  padding: 24px;
+  background: #14181e;
+}
+h1 {
+  letter-spacing: 4px;
+  margin: 0 0 5px;
+  font-size: 32px;
+}
+h2 {
+  margin-top: 30px;
+}
+nav {
+  gap: 6px;
+  border-bottom: 1px solid #454039;
+  padding: 15px 0;
+}
+nav button {
+  flex: 1;
+  min-width: 76px;
+  font-size: 13px;
+  margin: 0;
+  padding: 12px 5px;
+  background: #222831;
+}
+nav button.active {
+  background: #514431;
+  border-color: #d9b675;
+  color: #e2c28b;
+}
+button:hover {
+  border-color: #e2c28b;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid #e2c28b;
+}
+article {
+  border: 1px solid #353b45;
+}
+#account {
+  margin-top: 12px;
+}
+#cloudstatus {
+  display: block;
+  margin: 8px 0;
+  color: #c5b28e;
+}
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.tile {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 130px;
+  margin: 0;
+  background: #222831;
+  border: 1px solid #353b45;
+  padding: 20px;
+}
+.tile b {
+  font-size: 18px;
+}
+.symbol {
+  color: #e2c28b;
+  font-size: 28px;
+}
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.quick button {
+  background: #302a21;
+  color: #e2c28b;
+  flex: 1;
+}
+.itemline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+  margin: 0;
+  background: #222831;
+  border: 0;
+}
+.muted {
+  color: #b9bec7;
+}
+label input,
+label select {
+  max-width: 100%;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 650px) {
+  body {
+    padding: 14px;
+  }
+  .dashboard {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tile {
+    padding: 14px;
+    min-height: 115px;
+  }
+  .tile b {
+    font-size: 16px;
+  }
+  #account input {
+    width: 100%;
+    margin: 4px 0;
+  }
+  nav button {
+    min-width: 65px;
+  }
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+.filters,
+.rates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.filters label,
+.rates label {
+  font-size: 0.92rem;
+  color: #e2c28b;
+  overflow-wrap: anywhere;
+}
+.filters select,
+.rates input {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+  color: #eee;
+}
+.rates > div {
+  padding: 12px;
+  background: #171b22;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.rates button {
+  margin: 4px 0;
+  padding: 8px;
+  font-size: 0.9rem;
+}
+.rates button:disabled {
+  cursor: default;
+  color: #aeb9c6;
+  border-color: transparent;
+  background: transparent;
+}
+.itemline span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.itemline span:last-child {
+  flex-shrink: 0;
+}
+#main select,
+#main input {
+  max-width: calc(100% - 8px);
+}

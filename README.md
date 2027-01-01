@@ -1,0 +1,47 @@
+# EDILAN — 0.8.0 · Phase 3
+
+Compagnon de campagne pour D&D 5e (2014). Consulter [la procédure de récupération des données 0.5](PHASE-1.md) avant utilisation. Le fichier README.txt décrit le prototype 0.1 et reste conservé à titre historique.
+
+Consulter [la structure modulaire et les consignes de migration](PHASE-2.md). Garder src/ et styles/ avec index.html.
+
+[Catalogue, variantes et tarifs régionaux](PHASE-3.md)
+
+## Démarrage
+
+Ouvrir index.html pour un aperçu local. Pour la PWA, servir le dossier en HTTPS ou sur localhost puis charger une première fois en ligne et attendre l’installation du service worker. Le mode file: ne l’enregistre pas. Un changement d’origine (protocole, domaine ou port) peut donner accès à un stockage différent. Ne pas conclure à une perte de données en voyant les exemples initiaux.
+
+Aucune compilation ni installation de paquet. Le navigateur doit prendre en charge structuredClone. Supabase est configuré pour la connexion facultative et la synchronisation. La consultation et les modifications locales fonctionnent indépendamment du compte. Les espaces locaux sont séparés par compte et accessibles dans le profil du navigateur. Utiliser un profil distinct par compte.
+
+## Référence fonctionnelle
+
+| Écran | Comportement à préserver |
+|---|---|
+| Home | Navigation et raccourcis |
+| Items | 80 références, variantes, recherche et filtres combinés |
+| Tables | d100, choix pondérés, verrouillage, relance, édition JSON et archivage manuel |
+| Loot | Type, rareté, niveau, quantité et budget aux prix de base |
+| Prices | Tarifs par ville et catégorie, conversion entre cinq devises |
+| Spells | 25 noms de sorts de niveau 0 à 9 |
+| Merchants | Quatre spécialités, 1 à 50 tirages, quantités regroupées, prix régionaux, archivage texte |
+| Cities | Villes, dix catégories initiales, catégories supplémentaires et taux de 0 à 1 000 % |
+| History | Résultats textuels, plus récents en premier |
+| Data | Export complet du document personnel et import par remplacement |
+
+Les deux objets initiaux recouvrent des références. La ville initiale est Garde Chastel. Road Encounters contient A Stranger in Need pour 91–99. Les autres résultats sont volontairement laissés sans ajout. Le prix régional vaut le prix de base multiplié par le taux de catégorie, sinon le taux général, sinon 100 %, puis divisé par 100. Le taux zéro est valide.
+
+## Contrôles locaux
+
+Depuis la racine, avec Node.js 24, sans dépendances externes :
+
+    node --test --test-isolation=none tests/regression.test.mjs
+    node tools/check-backup.mjs "chemin/vers/export.json"
+    node tools/check-backup.mjs "chemin/original.json" "chemin/reexport.json"
+
+La suite exécute les scripts référencés par index.html et sw.js dans des contextes Node avec DOM, stockage, réseau, horloges de rappel et cache simulés. Elle utilise des données fictives. Elle ne valide ni le rendu graphique ni les autorisations Supabase. Exécuter uniquement sur du code de confiance.
+
+Le vérificateur lit les exports hors ligne, contrôle les tableaux et quelques champs essentiels, affiche les effectifs et l’empreinte SHA-256. Avec deux fichiers, il compare le contenu JSON entier, extensions comprises, en respectant l’ordre des tableaux. Code de sortie 1 en cas d’erreur ou de différence. Ce contrôle partiel ne garantit pas qu’un fichier soit sûr à importer.
+
+Voir [le dossier de référence et la procédure de restauration](PHASE-0.md).
+
+
+
